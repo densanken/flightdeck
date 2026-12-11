@@ -20,7 +20,7 @@
     "@flightdeck/pr-title": "workspace:*",
     "@flightdeck/validation": "workspace:*",
     "discord-api-types": "^0.38.56",
-    "hono": "^4.13.12",
+    "hono": "^5.0.0",
     "valibot": "^1.5.0"
   },
   "devDependencies": {

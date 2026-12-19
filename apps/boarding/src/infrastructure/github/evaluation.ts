@@ -267,7 +267,7 @@ const parseFileContents = (response: unknown, expressions: string[]): (string | 
 
   return expressions.map((_, index) => {
     const value = parsed.output.repository[`f${String(index)}`];
-    if (value === undefined || (value !== null && value.text === null)) {
+    if (value === undefined || value?.text === null) {
       throw new BoardingError("INVALID_RESPONSE", "GitHub file content is unavailable");
     }
 

@@ -109,6 +109,14 @@ describe("Webhook の振り分け", () => {
     expect(await invalid.json()).toEqual({ ok: false, code: "INVALID_PAYLOAD" });
     expect((await send("unknown", {})).status).toBe(200);
   });
+
+  it("SHA-256 リポジトリの SHA を渡す", async () => {
+    const { send, reviewCommit } = setup();
+    const sha = "a".repeat(64);
+
+    expect((await send("status", { ...base, sha, branches: [{ name: "renovate/foo" }] })).status).toBe(202);
+    expect(reviewCommit).toHaveBeenCalledWith(expect.objectContaining({ sha }));
+  });
 });
 
 describe("Webhook の受信", () => {

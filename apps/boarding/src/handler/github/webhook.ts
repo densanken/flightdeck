@@ -1,4 +1,4 @@
-import { githubId } from "@flightdeck/validation";
+import { commitSha, githubId } from "@flightdeck/validation";
 import * as v from "valibot";
 
 import { isCiWorkflowPath } from "../../domain/workflow.js";
@@ -32,13 +32,12 @@ const organizationActions: Record<string, ReadonlySet<string>> = {
   team: new Set(["created", "deleted", "edited"]),
 };
 const pushSchema = v.object({ ...common, ref: v.string(), deleted: v.boolean() });
-const sha = v.pipe(v.string(), v.regex(/^[0-9a-f]{40}$/i));
 const suiteSchema = v.object({
   ...common,
   repository: v.object({ full_name: v.string(), id: githubId }),
   action: v.string(),
   check_suite: v.object({
-    head_sha: sha,
+    head_sha: commitSha,
     app: v.object({ id: githubId }),
   }),
 });
@@ -49,7 +48,7 @@ const workflowSchema = v.object({
   workflow_run: v.object({
     path: v.string(),
     event: v.string(),
-    head_sha: sha,
+    head_sha: commitSha,
     conclusion: v.optional(v.nullable(v.string())),
     head_repository: v.nullable(v.object({ id: githubId })),
   }),
@@ -57,7 +56,7 @@ const workflowSchema = v.object({
 const statusSchema = v.object({
   ...common,
   repository: v.object({ full_name: v.string(), id: githubId }),
-  sha,
+  sha: commitSha,
   state: v.picklist(["pending", "success", "failure", "error"]),
 });
 const prSchema = v.object({

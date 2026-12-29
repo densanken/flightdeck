@@ -269,6 +269,20 @@ describe("GitHubClientImpl - getPullRequest", () => {
     expect(result.head).toEqual(mockPullRequest.head);
   });
 
+  it("SHA-256 リポジトリの SHA を受け付ける", async () => {
+    const pullRequest = {
+      ...mockPullRequest,
+      merge_commit_sha: "a".repeat(64),
+      head: { ...mockPullRequest.head, sha: "b".repeat(64) },
+      base: { ...mockPullRequest.base, sha: "c".repeat(64) },
+    };
+    const mockFetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(jsonResponse(pullRequest));
+
+    await expect(new GitHubClientImpl(mockFetcher).getPullRequest("token", "org", "repo", 1)).resolves.toEqual(
+      pullRequest
+    );
+  });
+
   it("fork の label を保持し、削除済み head repository の null も受け入れる", async () => {
     const head = { ...mockPullRequest.head, ref: "main", label: "alice:main", repo: null };
     const mockFetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(jsonResponse({ ...mockPullRequest, head }));

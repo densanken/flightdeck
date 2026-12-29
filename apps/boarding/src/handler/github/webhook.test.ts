@@ -184,6 +184,14 @@ describe("createWebhookHandler", () => {
     });
   });
 
+  it("SHA-256 リポジトリの SHA を投入する", async () => {
+    const { send, enqueue } = setup();
+    const sha = "a".repeat(64);
+    const payload = { ...common, repository: { ...common.repository, id: 99 }, sha, state: "success" };
+    expect((await send("status", payload)).status).toBe(202);
+    expect(enqueue).toHaveBeenCalledWith(expect.objectContaining({ event: "ci-completed", sha }));
+  });
+
   it("pending の Status を無視する", async () => {
     const { send, enqueue } = setup();
     const payload = { ...common, repository: { ...common.repository, id: 99 }, sha: "b".repeat(40), state: "pending" };

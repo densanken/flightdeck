@@ -10,9 +10,13 @@ describe("共通スキーマ", () => {
     expect(v.safeParse(githubId, Number.MAX_SAFE_INTEGER + 1).success).toBe(false);
   });
 
-  it("SHA は 40 桁の 16 進数を受け付ける", () => {
-    expect(v.safeParse(commitSha, "a".repeat(40)).success).toBe(true);
-    expect(v.safeParse(commitSha, "a".repeat(39)).success).toBe(false);
+  it.each([40, 64])("SHA は %i 桁の 16 進数を受け付ける", (length) => {
+    expect(v.safeParse(commitSha, "a".repeat(length)).success).toBe(true);
+    expect(v.safeParse(commitSha, "g".repeat(length)).success).toBe(false);
+  });
+
+  it.each([39, 41, 63, 65])("%i 桁の SHA を拒否する", (length) => {
+    expect(v.safeParse(commitSha, "a".repeat(length)).success).toBe(false);
   });
 
   it("リポジトリは owner と名前を検証する", () => {

@@ -81,28 +81,31 @@ describe("updateRef", () => {
     "POST /graphql": (init: RequestInit) => (isRepositoryIdQuery(init) ? repositoryId() : Response.json(body)),
   });
 
-  it("新規 branch にはゼロ OID を before に使い、force 付きの CAS として送る", async () => {
-    const { gateway, requests } = createFetcher(route({ data: { updateRefs: { clientMutationId: null } } }));
+  it.each([40, 64])(
+    "新規 branch には %i 桁のゼロ OID を before に使い、force 付きの CAS として送る",
+    async (length) => {
+      const { gateway, requests } = createFetcher(route({ data: { updateRefs: { clientMutationId: null } } }));
 
-    await expect(
-      gateway.updateRef("o/p", "flightdeck-dispatch/a-b-submodule", {
-        before: undefined,
-        after: "0000000000000000000000000000000000000006",
-      })
-    ).resolves.toBe("updated");
+      await expect(
+        gateway.updateRef("o/p", "flightdeck-dispatch/a-b-submodule", {
+          before: undefined,
+          after: "a".repeat(length),
+        })
+      ).resolves.toBe("updated");
 
-    const graphql = requests.at(-1)?.body as {
-      query: string;
-      variables: unknown;
-    };
-    expect(graphql.query).toContain("force: true");
-    expect(graphql.variables).toEqual({
-      repositoryId: "R_node",
-      ref: "refs/heads/flightdeck-dispatch/a-b-submodule",
-      before: "0".repeat(40),
-      after: "0000000000000000000000000000000000000006",
-    });
-  });
+      const graphql = requests.at(-1)?.body as {
+        query: string;
+        variables: unknown;
+      };
+      expect(graphql.query).toContain("force: true");
+      expect(graphql.variables).toEqual({
+        repositoryId: "R_node",
+        ref: "refs/heads/flightdeck-dispatch/a-b-submodule",
+        before: "0".repeat(length),
+        after: "a".repeat(length),
+      });
+    }
+  );
 
   it("既存 branch には現在の HEAD を before に使う", async () => {
     const { gateway, requests } = createFetcher(route({ data: {} }));

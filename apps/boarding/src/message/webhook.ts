@@ -1,4 +1,4 @@
-import { githubId } from "@flightdeck/validation";
+import { commitSha, githubId } from "@flightdeck/validation";
 import * as v from "valibot";
 
 const common = {
@@ -12,7 +12,7 @@ export const boardingMessageSchema = v.variant("event", [
   v.object({
     ...common,
     event: v.picklist(["ci-completed", "ci-requested"]),
-    sha: v.pipe(v.string(), v.regex(/^[0-9a-f]{40}$/i)),
+    sha: commitSha,
     repositoryId: githubId,
   }),
   v.object({ ...common, event: v.picklist(["push", "permissions-changed"]) }),

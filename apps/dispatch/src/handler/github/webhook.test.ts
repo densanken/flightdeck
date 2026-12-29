@@ -134,11 +134,19 @@ describe("event の振り分け", () => {
     ]);
   });
 
-  it("branch を新しく作った push（before がゼロ OID）は before を省く", async () => {
+  it("SHA-256 リポジトリの push の before を message に含める", async () => {
     const { send, queued } = setup();
 
-    await send("push", push({ before: "0".repeat(40) }));
+    expect((await send("push", push({ before: "b".repeat(64) }))).status).toBe(202);
+    expect(queued).toMatchObject([{ event: "push", before: "b".repeat(64) }]);
+  });
 
+  it.each([40, 64])("branch を新しく作った push（before が %i 桁のゼロ OID）は before を省く", async (length) => {
+    const { send, queued } = setup();
+
+    await send("push", push({ before: "0".repeat(length) }));
+
+    expect(queued).toHaveLength(1);
     expect(queued[0]).not.toHaveProperty("before");
   });
 

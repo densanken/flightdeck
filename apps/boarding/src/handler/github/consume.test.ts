@@ -47,6 +47,27 @@ describe("createMessageConsumer", () => {
     expect(ack).toHaveBeenCalledOnce();
   });
 
+  it.each([40, 64])("%i 桁の SHA を持つ message を fanout に渡す", async (length) => {
+    const fanout = vi.fn().mockResolvedValue(undefined);
+    const body = {
+      event: "ci-completed",
+      sha: "a".repeat(length),
+      repositoryId: 99,
+      installationId: 1,
+      deliveryId: "d",
+    };
+    const consume = createMessageConsumer({
+      logger,
+      createUseCases: () => ({
+        notification: { execute: vi.fn() },
+        publish: { execute: () => Promise.resolve({ status: "allowed", reason: "AUTHORIZED" }) },
+        fanout: { execute: fanout },
+      }),
+    });
+    await consume({ id: "x", attempts: 1, body, ack: vi.fn(), retry: vi.fn() });
+    expect(fanout).toHaveBeenCalledWith(body);
+  });
+
   it.each([true, false])("closed の処理の成功 %s に応じて ACK または再試行する", async (success) => {
     const ack = vi.fn();
     const retry = vi.fn();

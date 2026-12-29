@@ -30,8 +30,6 @@ import type {
   RepositoryState,
 } from "../../usecase/sync/dependencies.js";
 
-const ZERO_OID = "0000000000000000000000000000000000000000";
-
 // compare の応答の上限
 // Free plan の CPU 時間（Worker の 1 回の起動、つまり Queue の message 1 件の処理で 10 ms）のうち、JSON の解釈に使ってよい分の目安
 const COMPARE_MAX_BYTES = 1024 * 1024;
@@ -273,7 +271,8 @@ export class GitHubGatewayImpl implements DispatchGateway {
       await this.send(repository, UPDATE_REFS, {
         repositoryId,
         ref: `refs/heads/${branch}`,
-        before: before ?? ZERO_OID,
+        // 新規 branch の before に使うゼロ OID は、リポジトリの SHA と同じ桁数にする
+        before: before ?? "0".repeat(after.length),
         after,
       });
 

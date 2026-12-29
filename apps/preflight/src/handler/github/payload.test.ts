@@ -35,7 +35,18 @@ describe("parsePullRequestWebhookPayload", () => {
     });
   });
 
-  it("40 桁でない head SHA を拒否する", () => {
+  it("SHA-256 リポジトリの SHA を受け付ける", () => {
+    const value = payload();
+    value.before = "b".repeat(64);
+    (value.pull_request as Record<string, unknown>).head = { sha: "a".repeat(64) };
+
+    expect(parsePullRequestWebhookPayload(value)).toMatchObject({
+      before: "b".repeat(64),
+      pullRequest: { head: { sha: "a".repeat(64) } },
+    });
+  });
+
+  it("桁数が不正な head SHA を拒否する", () => {
     const value = payload();
     ((value.pull_request as Record<string, unknown>).head as Record<string, unknown>).sha = "a".repeat(39);
 

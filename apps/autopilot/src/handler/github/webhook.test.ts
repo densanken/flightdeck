@@ -115,6 +115,20 @@ describe("Webhook", () => {
     expect(execute).toHaveBeenCalledWith(expect.objectContaining({ kind: "commit", sha: "a".repeat(40) }));
   });
 
+  it("SHA-256 リポジトリの SHA を渡す", async () => {
+    const { handler, execute, waitUntil } = setup();
+    const body = {
+      installation: payload.installation,
+      repository: payload.repository,
+      sha: "a".repeat(64),
+      branches: [{ name: "renovate/foo" }],
+    };
+
+    expect((await handler(request("status", body))).status).toBe(202);
+    await waitUntil.mock.calls[0]?.[0];
+    expect(execute).toHaveBeenCalledWith(expect.objectContaining({ kind: "commit", sha: "a".repeat(64) }));
+  });
+
   it("対象外の branch の webhook は、評価せずに見送る", async () => {
     const { handler, waitUntil } = setup();
     const common = { installation: payload.installation, repository: payload.repository };

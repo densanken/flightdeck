@@ -10,7 +10,8 @@ export const REPOSITORY_PATTERN = new RegExp(`^${OWNER_PATTERN}/(?!\\.\\.?$)${NA
 // JSON の number は安全整数を超えると精度が落ちるため、範囲外も拒否する
 export const githubId = v.pipe(v.number(), v.safeInteger(), v.minValue(1));
 
-export const commitSha = v.pipe(v.string(), v.regex(/^[0-9a-f]{40}$/i));
+// SHA-1 リポジトリは 40 桁、SHA-256 リポジトリは 64 桁
+export const commitSha = v.pipe(v.string(), v.regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i));
 
 export const repositoryFullName = v.pipe(v.string(), v.regex(REPOSITORY_PATTERN));
 
